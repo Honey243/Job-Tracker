@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Job Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+ <style>
+  body {
+    background-color: #f8f9fa;
+  }
+
+  .card {
+    border-radius: 12px;
+  }
+
+  .btn {
+    border-radius: 8px;
+  }
+
+  .table {
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .alert {
+    border-radius: 8px;
+  }
+
+  input, select, textarea {
+    border-radius: 8px !important;
+  }
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">
+        🎯 JobTracker Pro
+    </a>
+    <div class="navbar-nav ms-auto">
+      {% if user.is_authenticated %}
+        <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+        <a class="nav-link" href="{% url 'profile' %}">Profile</a>
+        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+      {% else %}
+        <a class="nav-link" href="{% url 'login' %}">Login</a>
+        <a class="nav-link" href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-info text-center m-0">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+
+
+<div class="container mt-4">
+    {% block content %}{% endblock %}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

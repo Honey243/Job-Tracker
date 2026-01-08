@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+
+    <div class="card shadow-sm">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">Add Job Application</h5>
+  </div>
+
+  <div class="card-body">
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label">Company</label>
+        <input type="text" name="company" class="form-control" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Role</label>
+        <input type="text" name="role" class="form-control" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="applied">Applied</option>
+          <option value="interview">Interview</option>
+          <option value="offer">Offer</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Deadline</label>
+        <input type="date" name="deadline" class="form-control">
+      </div>
+
+      <button class="btn btn-success w-100">
+        Save Job
+      </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const deadlineInput = document.getElementById("deadlineInput");
+const preview = document.getElementById("deadlinePreview");
+
+deadlineInput.addEventListener("change", () => {
+  const selected = new Date(deadlineInput.value);
+  const today = new Date();
+  const diffTime = selected - today;
+  const days = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  preview.classList.remove("d-none");
+
+  if (days < 0) {
+    preview.className = "alert alert-danger";
+    preview.innerText = "⚠ Deadline already passed!";
+  } else if (days === 0) {
+    preview.className = "alert alert-warning";
+    preview.innerText = "⏰ Deadline is TODAY!";
+  } else {
+    preview.className = "alert alert-info";
+    preview.innerText = `📅 ${days} day(s) remaining until deadline`;
+  }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-semibold">Your Job Applications</h3>
+  <a href="{% url 'add_job' %}" class="btn btn-primary">
+    + Add Job
+  </a>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle shadow-sm">
+    <thead class="table-dark">
+      <tr>
+        <th>Company</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Deadline</th>
+        <th class="text-center">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td class="fw-semibold">{{ job.company }}</td>
+        <td>{{ job.role }}</td>
+
+        <td>
+          <span class="badge bg-secondary">
+            {{ job.status|title }}
+          </span>
+        </td>
+
+        <td>
+          {% if job.deadline_status == "overdue" %}
+            <span class="badge bg-danger">⛔ Overdue</span>
+
+          {% elif job.deadline_status == "today" %}
+            <span class="badge bg-warning text-dark">⏰ Today</span>
+
+          {% elif job.deadline_status == "soon" %}
+            <span class="badge bg-warning text-dark">
+              ⏳ {{ job.deadline_text }}
+            </span>
+
+          {% elif job.deadline_status == "safe" %}
+            <span class="badge bg-success">
+              {{ job.deadline_text }}
+            </span>
+
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
+
+        <td class="text-center">
+          <a href="{% url 'edit_job' job.id %}"
+             class="btn btn-sm btn-outline-primary me-1">
+            Edit
+          </a>
+
+          <button class="btn btn-sm btn-outline-danger"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteModal{{ job.id }}">
+            Delete
+          </button>
+        </td>
+      </tr>
+
+      <div class="modal fade"
+           id="deleteModal{{ job.id }}"
+           tabindex="-1"
+           aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+
+            <div class="modal-header">
+              <h5 class="modal-title">Confirm Delete</h5>
+              <button type="button"
+                      class="btn-close"
+                      data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+              Are you sure you want to delete this job?
+              <br>
+              <strong>{{ job.company }} – {{ job.role }}</strong>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button"
+                      class="btn btn-secondary"
+                      data-bs-dismiss="modal">
+                Cancel
+              </button>
+
+              <form method="POST"
+                    action="{% url 'delete_job' job.id %}">
+                {% csrf_token %}
+                <button type="submit"
+                        class="btn btn-danger">
+                  Yes, Delete
+                </button>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      {% empty %}
+      <tr>
+        <td colspan="5"
+            class="text-center text-muted py-4">
+          No job applications added yet.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if jobs.paginator.num_pages > 1 %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+
+    {% if jobs.has_previous %}
+      <li class="page-item">
+        <a class="page-link"
+           href="?page={{ jobs.previous_page_number }}">
+          Previous
+        </a>
+      </li>
+    {% endif %}
+
+    <li class="page-item active">
+      <span class="page-link">
+        {{ jobs.number }} / {{ jobs.paginator.num_pages }}
+      </span>
+    </li>
+
+    {% if jobs.has_next %}
+      <li class="page-item">
+        <a class="page-link"
+           href="?page={{ jobs.next_page_number }}">
+          Next
+        </a>
+      </li>
+    {% endif %}
+
+  </ul>
+</nav>
+{% endif %}
+
+{% endblock %}
